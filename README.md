@@ -12,6 +12,12 @@ Use the same block in a larger design without copying the schematic by hand. Mul
 
 Double-click a block that has an implementation to open it. If it contains other reusable blocks, open those too. For example, build an AND gate from NAND gates, use it in a larger circuit, then trace the logic from that circuit back to the individual gates. The simulator runs offline on Windows or from a single HTML file.
 
+## One canvas, many circuits
+
+Keep related circuits, experiments, and component implementations on one large, zoomable canvas. Run a single circuit or region to work on it in isolation, or run the whole sheet to simulate all the circuits on it together.
+
+A component's internal schematic can live in its own region on that same canvas. Open the component's implementation to jump to that region and see how it works without leaving the board. The implementation region has its own electrical network, so putting it next to the parent circuit does not connect the two.
+
 ![Resistor network in the black theme. The 5 V supply delivers 17.9 mA through the closed branches. Open branches stay gray.](docs/images/workbench.png)
 
 ## Download
