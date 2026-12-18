@@ -1,0 +1,44 @@
+{
+  "name": "electronic-workbench",
+  "version": "0.4.11",
+  "description": "Offline digital logic and analog circuit editor and simulator",
+  "main": "desktop/main.cjs",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "npm run build && npm test",
+    "e2e": "node tests/ui.mjs && node tests/lab-ui.mjs && node tests/constructor-ui.mjs && node tests/modes-ui.mjs && node tests/catalog-ui.mjs && node tests/region-ui.mjs && node tests/region-server.mjs && node tests/retired-ui.mjs && node tests/peripherals-ui.mjs && node tests/symbol-ui.mjs && node tests/truth-ui.mjs && node tests/family-ui.mjs && node --import tsx tests/workspace-ui.mjs && node tests/appearance-ui.mjs && node tests/find-ui.mjs && node tests/experiments-ui.mjs && node tests/release-ui.mjs && node --import tsx tests/runScope-ui.mjs && node tests/circuits-ui.mjs && node tests/companion-ui.mjs && node tests/current-ui.mjs && node tests/canvas-contrast-ui.mjs && node tests/display-options-ui.mjs && node tests/panel-zoom-ui.mjs && node tests/interface-scale-ui.mjs && node tests/guide-ui.mjs && node tests/alignment-ui.mjs && node tests/analog-mode-ui.mjs && node tests/custom-component-demo-ui.mjs && node tests/wire-readout-ui.mjs && node tests/part-measurements-ui.mjs && node tests/png-tint-ui.mjs && node tests/electromechanical-ui.mjs && node tests/modulatedSources-ui.mjs && node tests/directional-placement-ui.mjs && node tests/rewire-ui.mjs && node tests/scratch-current-ui.mjs && node tests/timer555-ui.mjs && node tests/library-wire-ui.mjs && node tests/board-wheel-ui.mjs && node tests/free-wire-ui.mjs && node tests/pin-leads-ui.mjs && node tests/analogAcceptanceDemo-ui.mjs && node tests/wire-placement-ui.mjs && node tests/rotation-region-ui.mjs",
+    "package": "npm run check && node scripts/package.mjs",
+    "complete": "npm run check && node scripts/package.mjs --complete",
+    "benchmark": "tsx scripts/bench.ts",
+    "scale": "node --expose-gc --import tsx scripts/scale.ts && node scripts/scale-ui.mjs && node scripts/dense-ui.mjs && node scripts/recovery-ui.mjs && node --import tsx scripts/checkpoint-scale.ts",
+    "verify": "npm run check && node tests/foundation.mjs && node tests/sizes.mjs && node tests/lab-sizes.mjs && npm run e2e",
+    "examples": "tsx scripts/examples.ts && tsx scripts/engineering.ts",
+    "orbita": "node --import tsx tests/orbita.mjs && node tests/orbita-ui.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,62 @@
+export const runScope = {
+  runRegion: ['Run this region', 'Симулювати область', 'この領域を実行', 'Simuler cette zone'],
+  regionEmpty: [
+    'No components inside. Enlarge the region or move it over a circuit.',
+    'В області немає компонентів. Розширте її або перемістіть на схему.',
+    '領域内に部品がありません。領域を広げるか移動してください。',
+    'Aucun composant dans cette zone. Déplacez-la ou agrandissez-la.',
+  ],
+  regionBoundary: [
+    'A connection leaves this region. Enlarge it to include the whole circuit.',
+    'З’єднання виходить за межі області. Розширте її, щоб охопити всю схему.',
+    '配線が領域の外につながっています。回路全体を含めてください。',
+    'Une connexion sort de la zone. Agrandissez-la pour inclure tout le circuit.',
+  ],
+  regionHelp: [
+    'Includes components whose centers are inside the region.',
+    'Враховуються компоненти, центри яких лежать в області.',
+    '中心が領域内にある部品を対象にします。',
+    'Inclut les composants dont le centre est dans la zone.',
+  ],
+  runSheet: ['Run entire sheet', 'Запустити весь аркуш', 'シート全体を実行', 'Simuler toute la feuille'],
+  stepSheet: [
+    'Step entire sheet',
+    'Крок на всьому аркуші',
+    'シート全体を1ステップ実行',
+    'Avancer la feuille d’un pas',
+  ],
+  chooseRunTarget: [
+    'Several circuits share this sheet. Select a region, part or wire and press Run.',
+    'На аркуші кілька схем. Виберіть область, компонент або провід і натисніть «Запуск».',
+    '複数の回路があります。実行する回路の部品か配線を選んでください。',
+    'Plusieurs circuits figurent sur cette feuille. Sélectionnez un composant ou un fil du circuit à simuler.',
+  ],
+  wrongRunTarget: [
+    'Select a circuit that supports this analysis, or switch modes.',
+    'Виберіть сумісну схему або змініть режим аналізу.',
+    'この解析に対応する回路を選択するか、モードを変更してください。',
+    'Sélectionnez un circuit compatible ou changez de mode.',
+  ],
+  activeCircuit: ['Selected circuit', 'Вибрана схема', '選択回路', 'Circuit sélectionné'],
+  connectedCircuit: ['Connected circuit', 'З’єднана схема', '接続回路', 'Circuit connecté'],
+  activeSheet: ['Whole sheet', 'Весь аркуш', 'シート全体', 'Toute la feuille'],
+  scopeHelp: [
+    'Run or Step includes every wired part connected to your selection. Stop to choose a different circuit. Testbenches use the sheet.',
+    'Запуск і крок охоплюють усі з’єднані з вибраним компоненти. Зупиніть симуляцію, щоб змінити схему. Тести охоплюють аркуш.',
+    '実行とステップは選択に接続された全ての部品が対象です。停止すると変更できます。テストはシート全体で行います。',
+    'La simulation inclut les composants reliés à la sélection. Arrêtez pour changer de circuit. Les tests utilisent la feuille entière.',
+  ],
+  scopeReset: [
+    'Wiring or model changed. Run stopped.',
+    'Схему або модель змінено. Симуляцію зупинено.',
+    '配線またはモデルが変わり、実行を停止しました。',
+    'Câblage ou modèle modifié. Simulation arrêtée.',
+  ],
+  rcExample: [
+    'RC low-pass filter',
+    'RC-фільтр низьких частот',
+    'RCローパスフィルター',
+    'Filtre passe-bas RC',
+  ],
+  dividerExample: ['Voltage divider', 'Дільник напруги', '分圧回路', 'Diviseur de tension'],
+}

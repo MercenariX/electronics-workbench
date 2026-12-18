@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict'
+import { launch, chooseCircuit } from './foundation.mjs'
+import { tsImport } from 'tsx/esm/api'
+
+const { part, project, sheet, wire } = await tsImport('../src/core/model.ts', import.meta.url)
+const { serialize } = await tsImport('../src/core/packages.ts', import.meta.url)
+const { page: p, browser, errors } = await launch(process.env.TEST_HTML || 'dist/index.html', true)
+p.setDefaultTimeout(6000)
+const get = (s) => p.locator(s)
+const named = (s) => p.getByLabel(s, { exact: true })
+const press = (k) => p.keyboard.press(k)
+const option = (id) => get('[data-option="' + id + '"]')
+const open = () => get('header nav button').filter({ hasText: 'Options' }).click()
+const click = async (id) => {
+  await open()
+  await option(id).click()
+  if (!['shortcuts', 'moreOptions'].includes(id)) await press('Escape')
+}
+const load = async (id) => {
+
+  await chooseCircuit(p, id)
+}
+const tick = async () => Number((await get('.state').innerText()).match(/\d+/)?.[0] || 0)
+const savePrefs = () => p.evaluate(() => JSON.parse(localStorage.getItem('ewb.preferences')))
+const partById = (id) => get('.part[data-id="' + id + '"]')
+async function issueFixture(conflict) {
+  const device = (type, id, x) => ({ ...part(type, { x, y: 0 }, id), id })
+  const c = { parts: [device('buf', 'BUF1', 120)], wires: [] }
+  if (conflict) {
+    c.parts.push(device('high', 'H1', -180), device('low', 'L1', -350))
+    for (const id of ['H1', 'L1']) c.wires.push(wire({ id, pin: 'Y' }, { id: 'BUF1', pin: 'A' }))
+  }
+  await get('input[type=file]').setInputFiles({
+    name: 'Issue.ewb',
+    mimeType: 'application/json',
+    buffer: Buffer.from(serialize(project('Warnings', sheet('Issues', c)))),
+  })
+  await get('dialog .primary').click()
+}
+try {
+  await open()
+  assert.equal(await get('[data-option]').count(), 17)
+  for (const k of ['showPower', 'conventional']) {
+    assert.equal(await option(k).getAttribute('aria-disabled'), 'true')
+    assert.match(await option(k).getAttribute('title'), /Analog/i)
+  }
+  assert.match(await option('showCurrent').textContent(), /Signal Motion/)
+  await press('Escape')
+  await click('iecGates')
+  assert.equal(await partById('U1').getAttribute('data-symbol-style'), 'iec')
+  await click('iecGates')
+  assert.equal(await partById('U1').getAttribute('data-symbol-style'), 'ansi')
+  await click('moreOptions')
+  await p.getByRole('combobox', { name: 'Grid spacing' }).selectOption('25')
+  await named('Theme').selectOption('1')
+  await press('Escape')
+  await click('smallGrid')
+  assert.equal((await savePrefs()).step, 5)
+  await click('smallGrid')
+  assert.equal((await savePrefs()).step, 25)
+  await click('whitePaper')
+  assert.equal(await get('html').getAttribute('data-theme'), 'light')
+  await click('whitePaper')
+  assert.equal(await get('html').getAttribute('data-theme'), 'dark')
+  await click('crosshair')
+  await get('.canvas').hover()
+  assert.ok(await get('.crossHair').isVisible())
+  await click('crosshair')
+  assert.equal(await get('.crossHair').count(), 0)
+  await click('editingLocked')
+  assert.equal(await get('.workspace').evaluate((n) => n.inert), true)
+  await press('Delete')
+  assert.equal(await get('.part').count(), 14)
+  await click('editingLocked')
+  await click('toolbar')
+  assert.ok(await get('.toolbar').isHidden())
+  await p.getByTitle('Simulation settings', { exact: true }).click()
+  await named('Simulation Speed').fill('2')
+  await named('Current Speed').fill('0')
+  await press('Escape')
+  await click('toolbar')
+  assert.equal(await named('Simulation Speed').getAttribute('aria-valuetext'), '4×')
+  assert.equal(await named('Current Speed').getAttribute('aria-valuetext'), '0×')
+  await press('F5')
+  const marker = get('[data-signal]').first()
+  await marker.waitFor({ state: 'attached' })
+  const offset = () => marker.evaluate((el) => el.style.strokeDashoffset)
+  const value = await offset()
+  await p.waitForFunction(
+    () => Number(document.querySelector('.state')?.innerText.match(/\d+/)?.[0]) >= 3,
+  )
+  assert.equal(await offset(), value)
+  assert.equal(await get('[data-amps],[data-flow]').count(), 0)
+  await named('Current Speed').fill('1.5')
+  const start = await offset()
+  await p.waitForFunction(
+    (x) => document.querySelector('[data-signal]').style.strokeDashoffset !== x,
+    start,
+  )
+  await click('showCurrent')
+  assert.equal(await get('[data-signal]').count(), 0)
+  assert.ok((await get('.wire path[data-wire-color=signal][stroke="#42ff72"]').count()) > 0)
+  await click('showCurrent')
+  await press('F5')
+  const pos = await offset(),
+    n = await tick()
+  await p.waitForTimeout(200)
+  assert.equal(await offset(), pos)
+  assert.equal(await tick(), n)
+  await press('Shift+F5')
+  assert.equal(await get('[data-signal]').count(), 0)
+  await p.waitForFunction(() => {
+    const saved = JSON.parse(localStorage.getItem('ewb.current'))
+    return (saved?.payload ?? saved)?.speed === 4
+  })
+  await p.reload()
+  await get('header').waitFor()
+  assert.equal(await named('Simulation Speed').getAttribute('aria-valuetext'), '4×')
+  assert.equal(await named('Current Speed').getAttribute('aria-valuetext'), '1.5×')
+  console.log(
+    'Dark background restore, grid spacing restore, digital motion, paused markers and speed persistence passed',
+  )
+
+  await load('dividerExample')
+  const r = partById('R1')
+  assert.match(await r.textContent(), /1 kΩ/)
+  await click('euroRes')
+  assert.equal(await r.getAttribute('data-symbol-style'), 'iec')
+  await click('ohmUnit')
+  assert.doesNotMatch(await r.textContent(), /Ω/)
+  await click('ohmUnit')
+  await click('showValues')
+  assert.doesNotMatch(await r.textContent(), /1 kΩ/)
+  await click('showValues')
+  assert.match(await r.textContent(), /1 kΩ/)
+  await click('wheelValues')
+  assert.equal((await savePrefs()).panWheel, true)
+  await r.hover()
+  await p.mouse.wheel(0, -120)
+  await p.waitForFunction(() => /1\.1 kΩ/.test(document.querySelector('.part[data-id=R1]').textContent))
+  await p.keyboard.down('Control')
+  await p.mouse.wheel(0, -120)
+  await p.keyboard.up('Control')
+  await p.waitForTimeout(100)
+  assert.match(await r.textContent(), /1\.1 kΩ/)
+  await click('panWheel')
+  assert.equal((await savePrefs()).panWheel, false)
+  await click('wheelValues')
+  await press('F6')
+  await click('showPower')
+  await click('showVoltage')
+  assert.ok((await get('[data-power]').count()) > 0)
+  assert.ok((await get('[data-trace] [data-wire-color=voltage]').count()) > 0)
+  const currentBefore = await get('[data-trace] [data-flow]').first().getAttribute('data-amps')
+  await click('conventional')
+  assert.equal(await get('[data-animation]').getAttribute('data-motion'), '-1.5')
+  assert.equal(await get('[data-trace] [data-flow]').first().getAttribute('data-amps'), currentBefore)
+  await click('showPower')
+  assert.equal(await get('[data-power]').count(), 0)
+  await click('showVoltage')
+  await get('.labbar select').nth(1).selectOption('off')
+  assert.equal(await get('[data-readings] text').count(), 0)
+  assert.ok((await get('[data-flow]').count()) > 0)
+  await press('Shift+F5')
+  await load('ledExample')
+  await click('showValues')
+  await press('F6')
+  assert.ok((await get('[data-led-current]').count()) > 0)
+  await press('Shift+F5')
+  await click('shortcuts')
+  await get('[data-key-action=addResistor]').waitFor()
+  await press('Escape')
+  console.log(
+    'Live display settings, wheel value precedence, independent voltage and power, LED and shortcut dialog passed',
+  )
+
+  await issueFixture(false)
+  const warning = get('.issueJump')
+  assert.equal(await warning.getAttribute('data-issue'), 'floating')
+  assert.match(await warning.textContent(), /BUF1 · A.*\(Z\).*Connect or enable/)
+  await warning.click()
+  assert.equal(await partById('BUF1').locator('[data-corner]').count(), 4)
+  await issueFixture(true)
+  assert.equal(await warning.getAttribute('data-issue'), 'conflict')
+  assert.match(await warning.textContent(), /Outputs disagree \(X\).*Disconnect or disable/)
+  await warning.click()
+  assert.equal(await get('.part[data-id=H1] [data-corner],.part[data-id=L1] [data-corner]').count(), 4)
+  await click('moreOptions')
+  await get('dialog select').first().selectOption('1')
+  await press('Escape')
+  assert.match(await warning.textContent(), /Конфлікт виходів.*Від’єднайте/)
+  await issueFixture(false)
+  assert.match(await warning.textContent(), /Вхід без сигналу.*Під’єднайте/)
+  assert.deepEqual(errors, [])
+  console.log(
+    'Actionable Z and X warnings select the right device and identify the pin in English and Ukrainian',
+  )
+} finally {
+  await browser.close()
+}

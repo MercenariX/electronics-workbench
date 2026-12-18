@@ -1,0 +1,11 @@
+* Two passive stages. Node 0 is the common return.
+.SUBCKT Cascade IN OUT
+X1 IN MID Pole
+X2 MID OUT Pole
+.ENDS Cascade
+
+.SUBCKT Pole IN OUT
+R1 IN OUT 1k
+C1 OUT 0 100n
+.ENDS Pole
+.END

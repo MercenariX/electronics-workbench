@@ -1,0 +1,204 @@
+.circuitHead[aria-expanded='true'] {
+  border-radius: 0;
+  color: var(--text);
+  background: var(--hover);
+}
+.circuitFly {
+  position: fixed;
+  z-index: 300;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--panel);
+  padding: 2px 0;
+  width: max-content;
+  min-width: min(192px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.circuitFly button {
+  min-height: 23px;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  border-radius: 0;
+  width: 100%;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+.circuitFly button i {
+  background: transparent;
+  height: 0;
+  width: 0;
+  border: 4px solid transparent;
+  border-left: 8px solid currentColor;
+  margin-right: -2px;
+}
+.circuitFly button:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--hover);
+  outline: none;
+}
+@media (pointer: coarse) {
+  .circuitFly button {
+    min-height: 34px;
+  }
+}
+.displayOptions button {
+  justify-content: flex-start;
+  gap: 0;
+  padding-left: 4px;
+  padding-right: 14px;
+}
+.displayOptions button span {
+  width: 18px;
+  text-align: center;
+}
+.flowControls {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin: 0 7px;
+}
+.flowControls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 15px;
+}
+.flowControls input {
+  width: 92px;
+  height: 13px;
+  accent-color: var(--blue);
+  padding: 0;
+  cursor: pointer;
+  margin: 0;
+}
+@media (max-width: 1160px) {
+  .flowControls input {
+    width: 62px;
+  }
+  .flowControls label {
+    font-size: 10px;
+  }
+}
+.crossHair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  display: none;
+  opacity: 0.48;
+  background:
+    linear-gradient(var(--muted), var(--muted)) 0 var(--cursor-y, -1px) / 100% 1px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) var(--cursor-x, -1px) 0/1px 100% no-repeat;
+}
+.board:has(.canvas:hover) .crossHair {
+  display: block;
+}
+@media (max-width: 1120px) {
+  header .project span {
+    max-width: 90px;
+  }
+  header nav button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 980px) {
+  header .project span {
+    max-width: 58px;
+  }
+  header nav button {
+    padding-inline: 4px;
+  }
+}
+
+.nativeExampleHeading {
+  padding: 6px 8px 3px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+.nativeExamplesMenu [role='group']:first-child .nativeExampleHeading {
+  border-top: 0;
+}
+
+.displayOptions button[aria-disabled='true'] {
+  color: var(--muted);
+  opacity: .7;
+  cursor: help;
+}
+.flowControls label {
+  display: grid;
+  grid-template-columns: 1fr auto 36px;
+  white-space: nowrap;
+}
+.flowControls b {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+  font-weight: 600;
+}
+@media (max-width: 1050px) {
+  .flowControls label { grid-template-columns: 1fr auto; }
+  .flowControls b { display:none }
+}
+
+.dialog .flowControls {
+  margin: 0;
+  gap: 14px;
+}
+.dialog .flowControls label {
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 32%) 40px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.dialog .flowControls b {
+  display: block;
+}
+.dialog .flowControls input {
+  width: 100%;
+  height: 22px;
+}
+/* Base compaction on the available toolbar width after interface scaling. */
+.toolbar {
+  container: tools / inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.toolbar > :is(.run,.flowControls) { flex: none; }
+@container tools (max-width: 1060px) {
+  .toolbar .flowControls input {width:64px}
+  .toolbar .flowControls label {grid-template-columns:1fr auto;font-size:10px}
+  .toolbar .flowControls b {display:none}
+  .toolbar .btn {min-width:29px;padding-inline:5px}
+  .toolbar .run {padding-inline:10px}
+  .toolbar i {margin-inline:4px}
+}
+@container tools (max-width: 870px) {
+  .toolbar .run span { display:none }
+  .toolbar .run {padding-inline:9px}
+  .toolbar .btn:not(.run) {min-width:26px;padding-inline:4px}
+  .toolbar i {margin-inline:2px}
+}
+@container tools (max-width: 695px) {
+  .toolbar .flowControls { display:none }
+  .toolbar .run span { display:inline }
+}
+@container tools (max-width: 620px) {
+  .toolbar .run span {display:none}
+}
+.nativeExamplesMenu button {min-height:28px;padding-inline:12px;gap:22px}
+.nativeExamplesMenu [data-blank]{border-top:1px solid var(--line);margin-top:3px;padding-block:6px}
+.nativeExamplesMenu [aria-expanded=true] {font-weight:600}

@@ -1,0 +1,46 @@
+export const lab = {
+  extendPin: ['Drag to extend this lead', 'Потягніть, щоб подовжити цей вивід', 'ドラッグで端子を延長', 'Glisser pour allonger cette broche'],
+  partMeasurements: ['Measurements', 'Вимірювання', '測定値', 'Mesures'],
+  voltageAcross: ['Voltage across', 'Напруга на компоненті', '両端電圧', 'Tension aux bornes'],
+  noPartMeasurements: [
+    'No reading. Check connections, ground and the active simulation scope.',
+    'Немає показів. Перевірте з’єднання, заземлення та область симуляції.',
+    '測定値がありません。接続、接地、シミュレーション範囲を確認してください。',
+    'Aucune mesure. Vérifiez les connexions, la masse et le périmètre de simulation.',
+  ],
+  partMeasurementSign: [
+    'ΔV = P − N. Positive current flows P → N.',
+    'ΔV = P − N. Додатний струм тече від P до N.',
+    'ΔV = P − N。正の電流は P → N に流れます。',
+    'ΔV = P − N. Le courant positif va de P vers N.',
+  ],
+  pinGroundVoltage: [
+    'Pins relative to ground',
+    'Напруга виводів відносно землі',
+    'グラウンド基準の端子電圧',
+    'Broches par rapport à la masse',
+  ],
+  magnet: ['Magnetic snap radius', 'Радіус притягання', '吸着半径', 'Rayon magnétique'],
+  dock: ['Dock panel', 'Закріпити панель', 'パネルを固定', 'Ancrer le panneau'],
+  float: ['Float panel', 'Плаваюча панель', 'パネルを重ねる', 'Panneau flottant'],
+  hide: ['Hide panel', 'Сховати панель', 'パネルを隠す', 'Masquer le panneau'],
+  dropDelete: [
+    'Release to delete selection',
+    'Відпустіть, щоб видалити вибране',
+    '離して選択を削除',
+    'Relâcher pour supprimer la sélection',
+  ],
+  zoomPart: ['Zoom to component', 'Масштаб компонента', '部品を拡大', 'Cadrer le composant'],
+  wiringTip: [
+    'Click to finish · Shift+click to bend · Esc to cancel',
+    'Клік — завершити · Shift+клік — згин · Esc — скасувати',
+    'クリックで完了 · Shift＋クリックで折れ点 · Esc で取消',
+    'Clic pour terminer · Maj+clic pour un coude · Échap pour annuler',
+  ],
+  panTip: [
+    'Scroll to zoom. Pan with Space or the middle button. Esc cancels. Drag parts into the library to delete them.',
+    'Колесо змінює масштаб. Пробіл або середня кнопка пересуває полотно. Esc скасовує. Для видалення перетягніть у бібліотеку.',
+    'スクロールで拡大縮小。空白キーか中ボタンで移動。Esc で中止。ライブラリへドラッグして削除。',
+    'Molette pour zoomer, Espace ou bouton central pour déplacer. Échap annule. Glissez vers la bibliothèque pour supprimer.',
+  ],
+}

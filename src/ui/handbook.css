@@ -1,0 +1,131 @@
+dialog:has(.guideBody) {
+  width: min(1000px, 93vw);
+}
+.dialog:has(.guideBody) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 88dvh;
+  height: 760px;
+}
+.guideBody {
+  display: grid;
+  grid-template-columns: minmax(190px, 26%) 1fr;
+  gap: 20px;
+  min-height: 0;
+  flex: 1;
+}
+.guideTopics,
+.guideBody article {
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  padding-right: 8px;
+}
+.guideTopics button {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.guideTopics button[aria-current] {
+  background: var(--tint);
+  color: var(--blue);
+  font-weight: 650;
+}
+.guideBody article {
+  line-height: 1.65;
+  font-size: 14px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.guideBody article h2 {
+  margin: 5px 0 14px;
+  font-size: 20px;
+}
+.guideBody article p,
+.guideBody article ul,
+.guideBody table {
+  white-space: pre-line;
+  color: var(--text);
+  line-height: 1.68;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.guideBody article pre {
+  white-space: pre-wrap;
+}
+.guideBody .guideNotice {
+  font-size: 11px;
+  margin-top: 30px;
+}
+.guideBody table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.guideBody td {
+  vertical-align: top;
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+.guideBody tr:first-child {
+  font-weight: 600;
+  background: var(--paper);
+}
+.guideTools,
+.guideTools label,
+.guideTools button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.guideTools label {
+  flex: 1;
+}
+.dialog .guideTools label input[type='search'] {
+  width: 100%;
+  max-width: none;
+  padding: 9px;
+  flex: 1;
+}
+.tourCard {
+  position: fixed;
+  z-index: 99;
+  width: min(332px, 94vw);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--panel);
+  line-height: 1.5;
+}
+.tourCard > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tourCard strong {
+  font-size: 15px;
+}
+.tourCard small {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tourCard p {
+  margin: 10px 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tourCard button {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+.tourFocus {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
