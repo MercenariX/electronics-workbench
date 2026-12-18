@@ -139,6 +139,17 @@ try {
   assert.match(await btn.innerText(), /Stop/)
   await btn.click()
   assert.match(await btn.innerText(), /Run this region/)
+  await el('.labbar select').first().selectOption('analog')
+  await click(-226, -165)
+  await btn.click()
+  assert.match(await el('.toast').innerText(), /support the current mode/)
+  assert.match(await el('[data-region-info]').innerText(), /support the current mode/)
+  assert.equal(await el('.labbar select').first().inputValue(), 'analog')
+  await count('[data-animation=running]', 0)
+  await press('F5')
+  await count('[data-animation=running]', 0)
+  assert.equal(await el('.labbar select').first().inputValue(), 'analog')
+  await el('.labbar select').first().selectOption('digital')
   await click(-226, -165)
   await press('F6')
   await el('[data-run-target=region]').waitFor()
@@ -173,6 +184,12 @@ try {
   await press('b')
   await drag([-320, -70], [30, 90])
   await btn.click()
+  assert.match(await el('.toast').innerText(), /support the current mode/)
+  assert.equal(await el('.labbar select').first().inputValue(), 'digital')
+  await count('[data-animation=running]', 0)
+  await el('.labbar select').first().selectOption('analog')
+  await click(-300, -60)
+  await press('F5')
   await el('[data-animation=running]').waitFor({ state: 'attached' })
   assert.equal(await el('.labbar select').first().inputValue(), 'analog')
   await count('[data-run-target=region]', 1)
@@ -183,8 +200,14 @@ try {
     JSON.stringify(measured),
   )
   await press('Shift+F5')
+  await click(-300, -60)
+  await btn.click()
+  await p.waitForFunction(() => /Tick [1-9]/.test(document.querySelector('.state').innerText))
+  assert.equal(await el('.labbar select').first().inputValue(), 'analog')
+  await count('[data-trace]', 2)
+  await btn.click()
   console.log(
-    'Single-click bare pin connections, region mode detection and outside load exclusion passed',
+    'Single-click bare pin connections, explicit mode matching and outside load exclusion passed',
   )
   for (const language of [1, 2, 3, 0]) {
     await p

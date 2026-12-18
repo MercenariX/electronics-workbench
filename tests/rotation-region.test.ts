@@ -100,7 +100,7 @@ test('region scope uses rotated centers, excludes neighbors and refuses partiall
     ['A', 'B'],
   )
   assert.equal(simulate(subcircuit, l).result.values.get('B.A'), '1')
-  assert.equal(runTarget(c, l, 'analog', ['box']).switchTo, 'digital')
+  assert.deepEqual(runTarget(c, l, 'analog', ['box']), { region: 'box', issue: 'regionIncompatible' })
   region.x = -50
   region.y = -50
   assert.equal(runTarget(c, l, 'digital', ['box']).issue, 'regionBoundary')

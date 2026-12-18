@@ -27,7 +27,7 @@ export function useRunTarget(tab: Sheet, l: Lib, ids: string[], epoch: number) {
   )
   const target = active?.target ?? preview
   const circuit = useMemo(
-    () => (target?.members && !target.switchTo ? runCircuit(c, target) : c),
+    () => (target?.members ? runCircuit(c, target) : c),
     [c, target],
   )
   return {

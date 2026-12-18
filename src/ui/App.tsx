@@ -757,30 +757,10 @@ export function App() {
         return false
     }
   }
-  const [pendingRegion, queueRegion] = useState<{ id: string; step: boolean }>()
-  useEffect(() => {
-    if (!pendingRegion) return
-    queueRegion(undefined)
-    if (scope.target?.region === pendingRegion.id && !scope.target.switchTo && !scope.active)
-      run(pendingRegion.step)
-  }, [pendingRegion])
   function run(step: boolean, whole = false) {
     if (!scope.active && sim.mode === 'ready') {
       const target = whole ? {} : scope.resolve()
       if (target.issue) return notify(target.issue)
-      if (target.region && target.switchTo) {
-        if (locked) return notify('wrongRunTarget')
-        const analogInterval = lab.mode === 'analog' ? tab.timestep : tab.analogInterval
-        queueRegion({ id: target.region, step })
-        commit(
-          replaceTab({
-            mode: target.switchTo,
-            analogInterval,
-            timestep: target.switchTo === 'analog' ? analogInterval : undefined,
-          }),
-        )
-        return
-      }
       if (target.region && lab.blocked) return notify(lab.warnings ?? 'wrongRunTarget')
       if (target.prompt) return show({ kind: 'chooseRunTarget', reason: target.prompt, step })
       scope.begin(target, sim.result.values)

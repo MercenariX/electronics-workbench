@@ -6,6 +6,12 @@ export const runScope = {
     '領域内に部品がありません。領域を広げるか移動してください。',
     'Aucun composant dans cette zone. Déplacez-la ou agrandissez-la.',
   ],
+  regionIncompatible: [
+    'No components in this region support the current mode. Change the mode or select another region.',
+    'У цій області немає компонентів для поточного режиму. Змініть режим або виберіть іншу область.',
+    'この領域には現在のモードに対応する部品がありません。モードを変更するか、別の領域を選択してください。',
+    'Aucun composant de cette zone ne prend en charge le mode actuel. Changez de mode ou choisissez une autre zone.',
+  ],
   regionBoundary: [
     'A connection leaves this region. Enlarge it to include the whole circuit.',
     'З’єднання виходить за межі області. Розширте її, щоб охопити всю схему.',

@@ -546,7 +546,7 @@ export function Inspector({
                     {runningRegion ? <Square size={14} /> : <Play size={15} />}
                     {t(runningRegion ? 'stop' : 'runRegion')}
                   </button>
-                  <small data-region-info="">{t(lab.target?.issue ?? 'regionHelp')}</small>
+                  <small data-region-info="">{t(lab.target?.issue ?? (lab.target?.region && lab.blocked ? lab.warnings : undefined) ?? 'regionHelp')}</small>
                 </>
               )}
               <Instruments p={p} w={w} />

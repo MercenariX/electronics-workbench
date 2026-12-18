@@ -7,8 +7,7 @@ export type RunTarget = {
   prompt?: 'chooseRunTarget' | 'wrongRunTarget'
   expanded?: boolean
   region?: string
-  issue?: 'regionEmpty' | 'regionBoundary'
-  switchTo?: 'analog' | 'digital'
+  issue?: 'regionEmpty' | 'regionBoundary' | 'regionIncompatible'
 }
 
 // A region contains device centers, including those of nested instances.
@@ -23,22 +22,18 @@ function regionTarget(c: Circuit, l: Lib, mode: 'analog' | 'digital', region: Pa
     )
   })
   const devices = inside.filter((p) => !['junction', 'analogPort'].includes(p.type))
-  const chosen = devices.some((p) => partDomain(p, l) === mode)
-    ? mode
-    : mode === 'analog'
-      ? 'digital'
-      : 'analog'
   const regionId = region.id
-  if (!devices.some((p) => partDomain(p, l) === chosen))
-    return { region: regionId, issue: 'regionEmpty' }
-  const members = new Set(inside.filter((p) => partDomain(p, l) === chosen).map((p) => p.id))
+  if (!devices.length) return { region: regionId, issue: 'regionEmpty' }
+  if (!devices.some((p) => partDomain(p, l) === mode))
+    return { region: regionId, issue: 'regionIncompatible' }
+  const members = new Set(inside.filter((p) => partDomain(p, l) === mode).map((p) => p.id))
   for (const w of c.wires) {
     const a = members.has(w.a.id),
       b = members.has(w.b.id)
     if (a !== b) return { region: regionId, issue: 'regionBoundary' }
     if (a) members.add(w.id)
   }
-  return { region: regionId, members, switchTo: chosen === mode ? undefined : chosen }
+  return { region: regionId, members }
 }
 
 // A selected seed includes its entire wired circuit. Wires and junctions count,

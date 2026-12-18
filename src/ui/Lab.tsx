@@ -223,7 +223,7 @@ export function LabBar() {
                   ? t('region')
                   : t(a.target.expanded ? 'connectedCircuit' : 'activeCircuit')) +
                 ' · ' +
-                (a.target.switchTo ? t(a.target.switchTo) : a.runCircuit.parts.length)
+                a.runCircuit.parts.length
               : t('activeSheet')}
           </span>
         )}
