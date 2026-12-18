@@ -4,6 +4,14 @@
 
 [Quick start](#quick-start) · [Handbook](docs/GUIDE.md) · [Model limits](docs/PHYSICS.md) · [Release notes](docs/RELEASE-0.4.11.md) · [Build from source](#build-from-source)
 
+## From a single gate to a whole system
+
+**Electronic Workbench is built for understanding how circuits work, not just seeing what they output.** Turn a schematic into a reusable component, or attach an internal schematic to a compatible block. Map its inputs and outputs to the internal circuit. When you select that implementation, the simulator uses it to determine how the block behaves.
+
+Use the same block in a larger design without copying the schematic by hand. Multiple instances can share one implementation, or you can keep several variants and choose which one to use.
+
+Double-click a block that has an implementation to open it. If it contains other reusable blocks, open those too. For example, build an AND gate from NAND gates, use it in a larger circuit, then trace the logic from that circuit back to the individual gates. The simulator runs offline on Windows or from a single HTML file.
+
 ![Resistor network in the black theme. The 5 V supply delivers 17.9 mA through the closed branches. Open branches stay gray.](docs/images/workbench.png)
 
 ## Download
