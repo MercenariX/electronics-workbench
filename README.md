@@ -131,4 +131,6 @@ See the [file and model guide](docs/FORMAT.md) and [component audit](docs/LIBRAR
 
 **Support Ukraine.** [UNITED24](https://u24.gov.ua/) is Ukraine's official fundraising platform.
 
-**Support the developer.** Share feedback or report a reproducible issue to help improve Electronic Workbench.
+**Support the developer.** If Electronic Workbench is useful to you, you can support my work by card transfer: `4441 1110 6290 7633`.
+
+**Ideas and feedback.** Send ideas for improvements, feature requests, or reproducible bug reports to [fire.foxer.vav@gmail.com](mailto:fire.foxer.vav@gmail.com).
