@@ -21,8 +21,9 @@ export function PartMeasurements({
   const capacityEnabled = part.type === 'battery' && params(part, 'batteryCapacity') > 0
   const pins = pinsFor(part, lib)
   const nodes = pins.flatMap((pin) => {
-    const volts = data?.nodes.get(part.id + '.' + pin.id)
-    return volts !== undefined && Number.isFinite(volts) ? [{ ...pin, volts }] : []
+    const address = part.id + '.' + pin.id
+    const volts = data?.nodes.get(address)
+    return volts !== undefined && Number.isFinite(volts) ? [{ ...pin, volts, local: data?.localVoltageReferences?.has(address) }] : []
   })
   const partVoltage = measurement?.v ?? (pins.length === 1 ? nodes[0]?.volts : undefined)
   const paired = pins.length === 2 && pins.some((p) => p.id === 'P') && pins.some((p) => p.id === 'N')
@@ -94,7 +95,9 @@ export function PartMeasurements({
             </strong>
           </div>
         )}
-      {!measurement && !nodes.length ? (
+      {data?.undefinedVoltage?.has(part.id) ? (
+        <small>{t('differentReference')}</small>
+      ) : !measurement && !nodes.length ? (
         <small>{t('noPartMeasurements')}</small>
       ) : (
         paired && <small>{t('partMeasurementSign')}</small>
@@ -102,8 +105,8 @@ export function PartMeasurements({
       {measurement?.over && <b className="warn">{t('ratingExceeded')}</b>}
       {nodes.length > 1 && (
         <details>
-          <summary>{t('pinGroundVoltage')}</summary>
-          {nodes.map((q) => row('pin-' + q.id, q.name, q.volts, 'V'))}
+          <summary>{t(nodes.some((q) => q.local) ? 'pinVoltage' : 'pinGroundVoltage')}</summary>
+          {nodes.map((q) => row('pin-' + q.id, q.local ? q.name + ' · ' + t('localVoltage') : q.name, q.volts, 'V'))}
         </details>
       )}
     </section>

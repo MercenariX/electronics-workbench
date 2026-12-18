@@ -196,7 +196,9 @@ test('KCL, source impedance, signed wire flow, dissipation and ground diagnostic
   near(result.flow.get(c.wires[1].id)!, -r.i)
   const ac = analog(load('aci'), l, 0.00025, 0.00001)
   near(ac.readings.get('R')!.v, 1 / 1.000001)
-  assert.throws(() => analog(remove(c, ['G']), l, 0, 0.001), /groundNeeded/)
+  const floating = analog(remove(c, ['G']), l, 0, 0.001)
+  near(floating.readings.get('R')!.i, r.i)
+  assert.equal(floating.localVoltageReferences?.get('R.N'), 'V.N')
   assert.throws(
     () => analog({ ...c, parts: [...c.parts, device('resistor', 'R2')] }, l, 0, 0.001),
     /singular/,

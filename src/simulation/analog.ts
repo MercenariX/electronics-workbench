@@ -13,7 +13,7 @@ import {
   fet,
   metering,
 } from '../core/devices'
-import { electricalGraph, type Network } from './netlist'
+import { differentReferences, electricalGraph, type Network } from './netlist'
 import { solenoid } from './solenoid'
 import { wave } from './wave'
 import { contactPoles, contactSwitches, throwClosed } from '../core/contactSwitch'
@@ -41,6 +41,8 @@ export type AnalogState = {
   readings: Map<string, Electrical>
   flow: Map<string, number>
   pinCurrents?: Map<string, number>
+  localVoltageReferences?: ReadonlyMap<string, string>
+  undefinedVoltage?: ReadonlySet<string>
 }
 export function linear(A: number[][], b: number[]) {
   const n = b.length
@@ -156,7 +158,7 @@ export function solveNetwork(
         currents.set(R, (currents.get(R) ?? 0) - amps)
         return amps
       }
-      let V = diff('P', 'N'),
+      let V = graph.undefinedMeters.has(p.id) ? NaN : diff('P', 'N'),
         i = 0,
         power: number | undefined,
         heat: number | undefined,
@@ -427,7 +429,7 @@ export function solveNetwork(
         v: V,
         i,
         p: power ?? V * i,
-        heat: Math.max(0, heat ?? power ?? V * i),
+        heat: graph.undefinedMeters.has(p.id) ? 0 : Math.max(0, heat ?? power ?? V * i),
         over,
         watts,
         ohms: t === 'ohmmeter' ? V / k('testCurrent') : undefined,
@@ -471,7 +473,9 @@ export function solveNetwork(
     }
     const P = pins.find((q) => q.name === 'P') ?? pins[0],
       N = pins.find((q) => q.name === 'N' && q !== P) ?? pins.find((q) => q !== P)
-    const v = nodes.get(P.node)! - (N ? nodes.get(N.node)! : 0)
+    const v = N && differentReferences(graph, P.node, N.node)
+      ? NaN
+      : nodes.get(P.node)! - (N ? nodes.get(N.node)! : 0)
     const leaves = children.flatMap((k) => readings.get(k) ?? [])
     readings.set(id, {
       v,
@@ -481,5 +485,9 @@ export function solveNetwork(
       over: leaves.some((d) => d.over),
     })
   }
-  return { memory: state, nodes, readings, flow, pinCurrents }
+  return {
+    memory: state, nodes, readings, flow, pinCurrents,
+    localVoltageReferences: graph.references,
+    undefinedVoltage: graph.undefinedMeters,
+  }
 }

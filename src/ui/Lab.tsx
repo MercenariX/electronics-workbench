@@ -230,6 +230,9 @@ export function LabBar() {
         <span className="grow" />
         {a.now && <b>{eng(a.now.time, 's')}</b>}
       </div>
+      {!a.blocked && !!a.schedule?.network.references.size && (
+        <div role="status" data-local-reference="">{t('localAnalogReference')}</div>
+      )}
       {tab.generatedSize && !a.warnings && <div className="labwarn">{t('generatedNote')}</div>}
       {a.warnings && (
         <div role="status" className="labwarn">
@@ -325,7 +328,10 @@ export function Instruments({ p, w }: { p?: Part; w?: Wire }) {
         <div className="readings">
           {w && now?.elec && now.elec.nodes.has(key(w.a)) && (
             <>
-              {item('V', eng(now.elec.nodes.get(key(w.a)) ?? NaN, 'V'))}
+              {item(
+                now.elec.localVoltageReferences?.has(key(w.a)) ? t('localVoltage') : 'V',
+                eng(now.elec.nodes.get(key(w.a)) ?? NaN, 'V'),
+              )}
               {item('I', eng(now.elec.flow.get(w.id) ?? NaN, 'A'))}
             </>
           )}
@@ -348,6 +354,7 @@ export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
         c={c}
         sample={mode === 'analog' && locked ? now?.elec : undefined}
         digitalVolts={mode === 'digital' ? volts : undefined}
+        localVoltage={t('localVoltage')}
         unavailable={t(mode === 'digital' ? 'wireReadoutDigitalLimit' : 'wireReadoutUnavailable')}
       />
     ) : null
@@ -435,6 +442,7 @@ export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
             return null
           const unit = overlay === 'current' ? 'A' : overlay === 'power' ? 'W' : 'V'
           const v = overlay === 'current' ? r.i : overlay === 'power' ? (r.watts ?? r.p) : r.v
+          if (!Number.isFinite(r.ohms ?? v)) return null
           return (
             <g key={p.id}>
               <text
@@ -484,6 +492,7 @@ export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
             <g key={w.id} transform={'translate(' + (b.x + p.x) / 2 + ' ' + (b.y + p.y) / 2 + ')'}>
               {overlay === 'voltage' ? (
                 <text y={-9} fill="var(--green)">
+                  {a.localVoltageReferences?.has(key(w.a)) && <title>{t('localVoltage')}</title>}
                   {eng(v, 'V', 3)}
                 </text>
               ) : i != null && Math.abs(i) > 1e-13 ? (
@@ -530,13 +539,14 @@ export function Scope({ close }: { close: () => void }) {
           options.push({
             id: w.id,
             name:
-              w.label || names.get(w.a.id) + '.' + w.a.pin + ' → ' + names.get(w.b.id) + '.' + w.b.pin,
+              (w.label || names.get(w.a.id) + '.' + w.a.pin + ' → ' + names.get(w.b.id) + '.' + w.b.pin) +
+              (plot === 'v' && a.schedule?.network.references.has(pin) ? ' · ' + t('localVoltage') : ''),
             read: (s: Sample) => (plot === 'v' ? s.elec?.nodes.get(pin) : s.elec?.flow.get(w.id)),
           })
         }
     }
     return options
-  }, [c, a.l, plot])
+  }, [c, a.l, a.schedule, plot, t])
   const defaultId = c.parts.find((x) => x.type === 'scope')?.id
   const p =
     probes.find((p) => p.id === chosen) ??

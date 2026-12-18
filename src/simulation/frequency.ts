@@ -2,7 +2,7 @@ import { type Circuit, type Lib, type Part } from '../core/model'
 import { params, tuned, parasitics, caps, coils, sourceI, sourceV } from '../core/devices'
 import { solenoidAdmittance } from './solenoid'
 import { linear, solveNetwork } from './analog'
-import { electricalGraph, type Network } from './netlist'
+import { differentReferences, electricalGraph, type Network } from './netlist'
 
 export function operatingPoint(c: Circuit, l: Lib) {
   const network = electricalGraph(c, l)
@@ -114,6 +114,7 @@ export function frequencyPoint(
   const a = g.index.get(positive),
     b = g.index.get(negative)
   if (!source || a == null || b == null) throw Error('needSweep')
+  if (differentReferences(g, positive, negative)) throw Error('differentReference')
   if (a === b) throw Error('sameNode')
   return phasor(bias, source, [a, b], hz)
 }
@@ -141,6 +142,7 @@ export function acSweep(
   const a = g.index.get(positive),
     b = g.index.get(negative)
   if (!source || a == null || b == null) throw Error('needSweep')
+  if (differentReferences(g, positive, negative)) throw Error('differentReference')
   if (a === b) throw Error('sameNode')
   return Array.from({ length: count }, (_, i) =>
     phasor(bias, source, [a, b], lo * (hi / lo) ** (i / (count - 1))),

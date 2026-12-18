@@ -108,12 +108,14 @@ export function WireReadoutLayer({
   sample,
   unavailable,
   digitalVolts,
+  localVoltage,
 }: {
   g: Geometry
   c: Circuit
   sample?: AnalogState | null
   unavailable: string
   digitalVolts?: ReadonlyMap<string, number>
+  localVoltage: string
 }) {
   const labels = c.wires.flatMap((wire) => {
     const route = g.routes.get(wire.id)
@@ -130,6 +132,7 @@ export function WireReadoutLayer({
         ...(flags.current ? ['I: ' + (amps === undefined ? '— A' : eng(amps, 'A', 3))] : []),
       ].join(' · ')
       const pending = (flags.voltage && volts === undefined) || (flags.current && amps === undefined)
+      const local = flags.voltage && sample?.localVoltageReferences?.has(key(wire.a))
       return (
         <text
           key={wire.id + ':' + segment}
@@ -138,11 +141,12 @@ export function WireReadoutLayer({
           data-readout-current={flags.current ? amps : undefined}
           data-readout-voltage={flags.voltage ? volts : undefined}
           data-readout-pending={pending || undefined}
-          aria-label={pending ? label + ' · ' + unavailable : undefined}
+          aria-label={pending ? label + ' · ' + unavailable : local ? label + ' · ' + localVoltage : undefined}
           x={x}
           y={y - 10}
           textAnchor="middle"
         >
+          {local && <title>{localVoltage}</title>}
           {label}
         </text>
       )

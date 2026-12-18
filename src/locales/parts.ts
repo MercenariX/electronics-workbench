@@ -259,6 +259,19 @@ export const parts = {
     '電気回路を追加してください',
     'Ajoutez un circuit électrique',
   ],
+  localAnalogReference: [
+    'Automatic 0 V reference. Node voltages are relative to their own circuit.',
+    'Автоматична точка 0 В. Напруги вузлів відлічуються в межах кожного кола.',
+    '自動 0 V 基準。ノード電圧はそれぞれの回路内の基準から測定します。',
+    'Référence 0 V automatique. Les tensions de nœud sont relatives à leur propre circuit.',
+  ],
+  localVoltage: ['Voltage relative to local 0 V', 'Напруга відносно локального 0 В', 'ローカル 0 V 基準の電圧', 'Tension par rapport au 0 V local'],
+  differentReference: [
+    'Voltage between unconnected references is undefined.',
+    'Напруга між нез’єднаними точками відліку не визначена.',
+    '互いに接続されていない基準間の電圧は未定義です。',
+    'La tension entre des références non reliées est indéfinie.',
+  ],
   groundNeeded: [
     'Add a connected ground',
     'Під’єднайте землю',

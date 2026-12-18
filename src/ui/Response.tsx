@@ -17,6 +17,7 @@ const errors = [
   'noBias',
   'needSweep',
   'sameNode',
+  'differentReference',
 ]
 const errorKey = (e: unknown) =>
   (e instanceof Error && errors.includes(e.message) ? e.message : 'unsupported') as Key
@@ -48,6 +49,7 @@ export function Response({ c, l, t, ids, close }: Props) {
         ) : (
           <>
             <p>{t('dcHelp')}</p>
+            {!!bias.network.references.size && <p>{t('localAnalogReference')}</p>}
             <div className="dcScroll">
               <table>
                 <thead>
