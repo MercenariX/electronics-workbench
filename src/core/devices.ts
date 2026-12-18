@@ -456,6 +456,10 @@ function describe(type: string): Record<string, Spec> {
       r.delay = spec('s', 0)
     } else r.dc = spec(unit, current ? 0.001 : type === 'battery' ? 9 : 5, -1e9, 1e9)
   }
+  if (type === 'battery') {
+    r.batteryCapacity = spec('mAh', 0, 0, 1e9)
+    r.batteryInitialCharge = spec('%', 100, 0, 100)
+  }
   return r
 }
 const cache = new Map<string, Record<string, Spec>>()

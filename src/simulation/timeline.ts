@@ -29,8 +29,16 @@ export function prepare(tab: Sheet, l: Lib): Schedule {
 export function advance(s: Schedule, step: number, previous?: Sample): Sample {
   const { network, interval } = s
   const time = step * interval
+  const chargeDt = Math.max(0, time - Math.max(0, previous?.time ?? time))
   return {
     time,
-    elec: solveNetwork(network, time, step ? interval : Math.min(interval, 1e-12), previous?.elec),
+    elec: solveNetwork(
+      network,
+      time,
+      step ? interval : Math.min(interval, 1e-12),
+      previous?.elec,
+      undefined,
+      chargeDt,
+    ),
   }
 }

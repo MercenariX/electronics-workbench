@@ -32,6 +32,7 @@ export type Electrical = {
   displacement?: number
   plungerSpeed?: number
   inductance?: number
+  battery?: { capacity: number; remaining: number; dischargeAmps: number }
   force?: number
 }
 export type AnalogState = {
@@ -72,6 +73,7 @@ export function solveNetwork(
   dt: number,
   prev?: AnalogState,
   capture?: (jacobian: number[][]) => void,
+  chargeDt = 0,
 ): AnalogState {
   const { parts, currentPlan, index, n, boundaries } = graph
   const dc = dt === Infinity
@@ -160,7 +162,8 @@ export function solveNetwork(
         heat: number | undefined,
         over = false,
         watts: number | undefined,
-        mechanical: Partial<Electrical> | undefined
+        mechanical: Partial<Electrical> | undefined,
+        battery: Electrical['battery']
       const U = diff('CP', 'CN'),
         old = (s = '', init = 0) => prev?.memory.get(p.id + s) ?? init
       if (t === 'ground' || t === 'junction') continue
@@ -217,6 +220,25 @@ export function solveNetwork(
         heat = i * i * r
       } else if (t === 'logicSense') {
         heat = 0
+      } else if (t === 'battery' && k('batteryCapacity') > 0) {
+        const capacity = k('batteryCapacity')
+        const openVoltage = k('dc')
+        const charge = Math.min(
+          capacity,
+          old(':batteryRemaining', (capacity * k('batteryInitialCharge')) / 100),
+        )
+        // A depleted battery no longer sources current; a small leakage path
+        // keeps otherwise isolated terminals numerically well conditioned.
+        const r = charge > 0 ? k('impedance') : Math.max(1e12, k('impedance'))
+        i = stamp('P', 'N', 1 / r, charge > 0 ? -openVoltage / r : 0)
+        heat = i * i * r
+        // Current entering P is positive. The model discharges only, and
+        // derives each Newton estimate from the same last accepted state.
+        const dischargeAmps = charge > 0 ? Math.max(0, -i * Math.sign(openVoltage)) : 0
+        const left = charge - (dischargeAmps * chargeDt) / 3.6
+        const remaining = left > 8 * Number.EPSILON * capacity ? left : 0
+        state.set(p.id + ':batteryRemaining', remaining)
+        battery = { capacity, remaining, dischargeAmps }
       } else if (sourceV.includes(t) || sourceI.includes(t)) {
         const y = ac.includes(t)
             ? dc
@@ -410,6 +432,7 @@ export function solveNetwork(
         watts,
         ohms: t === 'ohmmeter' ? V / k('testCurrent') : undefined,
         ...mechanical,
+        ...(battery && { battery }),
       })
     }
     if (converged) {

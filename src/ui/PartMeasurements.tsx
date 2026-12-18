@@ -17,6 +17,8 @@ export function PartMeasurements({
   t: Translate
 }) {
   const measurement = data?.readings.get(part.id)
+  const battery = measurement?.battery
+  const capacityEnabled = part.type === 'battery' && params(part, 'batteryCapacity') > 0
   const pins = pinsFor(part, lib)
   const nodes = pins.flatMap((pin) => {
     const volts = data?.nodes.get(part.id + '.' + pin.id)
@@ -37,6 +39,31 @@ export function PartMeasurements({
       {row('voltage', paired ? t('voltageAcross') : t('voltage'), partVoltage, 'V')}
       {row('current', t('current'), measurement?.i, 'A')}
       {row('power', t('power'), measurement?.watts ?? measurement?.p, 'W')}
+      {capacityEnabled && (
+        <>
+          <div className="row" data-measure="battery-remaining">
+            <span>{t('batteryRemaining')}</span>
+            <strong data-battery-remaining={battery?.remaining}>
+              {battery
+                ? battery.remaining > 0
+                  ? Number(battery.remaining.toPrecision(4)) + ' mAh (' +
+                    Number((100 * battery.remaining / battery.capacity).toPrecision(3)) + '%)'
+                  : '0 mAh (0%)'
+                : '—'}
+            </strong>
+          </div>
+          {row(
+            'battery-runtime',
+            t('batteryRuntime'),
+            battery && battery.dischargeAmps > 1e-9 && battery.remaining > 0
+              ? (battery.remaining * 3.6) / battery.dischargeAmps
+              : undefined,
+            's',
+          )}
+          {battery?.remaining === 0 && <b className="warn">{t('batteryEmpty')}</b>}
+          <small>{t('batteryModel')}</small>
+        </>
+      )}
       {part.type === 'motor' && part.impl == null && (
         <>
           {row('angular-speed', t('motorSpeed'), measurement?.angularSpeed, 'rad/s')}

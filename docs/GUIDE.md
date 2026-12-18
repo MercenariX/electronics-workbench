@@ -80,6 +80,8 @@ A message at the bottom includes a component reference and pin when available. C
 
 ## Read current and voltage
 
+**Battery charge.** Set Capacity in mAh and Initial charge as a percentage for an optional discharge model. Capacity zero preserves the original fixed source. In Properties, Measurements shows remaining charge and an estimated time at the current load. Charge changes in simulation time, pauses with the simulation, and resets when you stop. The model uses the configured voltage and internal resistance until it cuts off at empty; it does not simulate chemistry or recharging.
+
 Right-click the specific straight section of a wire and check Show Current, Show Voltage, or both. In Digital Logic, Show Voltage displays the resolved logic-level voltage above the segment while idle and during simulation. The reading follows the configured driver levels. For physical current or analog voltage, switch to Analog Circuits and run or step the circuit. A bent wire can have separate labels on different sections. These annotations do not insert a component or change the calculation. The compact I +/−/0 legend explains the default wire colors. Wire voltage is measured against ground. Current is signed along the stored wire orientation. A dash means that no measurement is available. A measured zero is displayed numerically.
 
 Select an electrical component to see its measured voltage, current and power in Properties. Existing meter components are still available for circuits that include them explicitly.

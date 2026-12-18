@@ -40,6 +40,7 @@ export function enabled(p: Part, k: string) {
         ? ['series', 'inductance'].includes(k)
         : ['turnOnV', 'activeR', 'toneHz'].includes(k))) ||
     !activeField(k) ||
+    (k === 'batteryInitialCharge' && n('batteryCapacity') === 0) ||
     ((k === 'value' || k === 'radix') && widthOf(p) === 1) ||
     (k === 'duty' && ![1, 5].includes(n('wave'))) ||
     (['rise', 'fall'].includes(k) && n('wave') !== 5) ||
