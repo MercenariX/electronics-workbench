@@ -38,8 +38,25 @@ const pending = async (label) => {
   assert.equal(await label.getAttribute('data-readout-voltage'), null)
 }
 try {
-  // A logic value is not a measured voltage, and no current is solved in Digital.
-  const hit = await p.locator('.canvas .wire').evaluateAll((wires) => {
+  // A resolved digital level carries a modeled threshold voltage, never amperes.
+  await p.waitForFunction(() => localStorage.getItem('ewb.current'))
+  const starter = await autosaved(p)
+  const starterCircuit = starter.sheets.find((s) => s.id === starter.active).circuit
+  const drive = starterCircuit.parts.find((part) => part.id === 'A')
+  drive.params = { ...drive.params, vHigh: 3.3 }
+  const drivenWire = starterCircuit.wires.find((w) => w.a.id === drive.id)
+  await p.evaluate((data) => localStorage.setItem('ewb.current', data), serialize(starter))
+  await p.reload()
+  const inputA = p.locator('.canvas .part[data-id=A]')
+  await inputA.waitFor()
+  const digitalReading = async (label) => {
+    await label.waitFor({ state: 'visible' })
+    assert.equal(await label.getAttribute('data-readout-voltage'), '3.3')
+    assert.equal(await label.getAttribute('data-readout-current'), null)
+    assert.match(await label.textContent(), /3\.3 V/)
+    assert.match(await label.textContent(), /I: — A/)
+  }
+  const hit = await wire(drivenWire.id).evaluateAll((wires) => {
     for (const w of wires) {
       const path = w.querySelector('path')
       const matrix = path.getScreenCTM()
@@ -57,11 +74,21 @@ try {
   await voltage.click()
   await flags(true, true)
   const digitalLabel = p.locator('[data-wire-readout="' + hit.id + '"]')
-  await pending(digitalLabel)
+  await digitalReading(digitalLabel)
   await p.keyboard.press('Escape')
   await p.keyboard.press('F6')
   await state.filter({ hasText: /Tick/ }).waitFor()
-  await pending(digitalLabel)
+  await digitalReading(digitalLabel)
+  await p.keyboard.press('F5')
+  await state.filter({ hasText: /Running/ }).waitFor()
+  await inputA.click()
+  await digitalLabel.locator('xpath=self::*[@data-readout-voltage="0"]').waitFor()
+  assert.match(await digitalLabel.textContent(), /0 V/)
+  assert.equal(await digitalLabel.getAttribute('data-readout-current'), null)
+  await inputA.click()
+  await digitalLabel.locator('xpath=self::*[@data-readout-voltage="3.3"]').waitFor()
+  await digitalReading(digitalLabel)
+  await p.keyboard.press('Shift+F5')
   await p.waitForFunction((id) => {
     const raw = JSON.parse(localStorage.getItem('ewb.current'))
     const project = raw?.payload ?? raw
@@ -69,7 +96,7 @@ try {
     return Object.values(wire?.readouts ?? {}).some((opts) => opts.current && opts.voltage)
   }, hit.id)
   await p.reload()
-  await pending(digitalLabel)
+  await digitalReading(digitalLabel)
   // The restored camera can use a different screen transform.
   await context(hit.id, hit.worldX, hit.worldY)
   await flags(true, true)

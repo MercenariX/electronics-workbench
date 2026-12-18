@@ -1,4 +1,10 @@
 export const displayLabels = {
+  wireReadoutDigitalLimit: [
+    'Voltage is shown for a resolved logic level. Current requires analog simulation.',
+    'Напруга показується для визначеного логічного рівня. Для струму потрібна аналогова симуляція.',
+    '確定した論理レベルの電圧を表示します。電流にはアナログシミュレーションが必要です。',
+    'La tension est affichée pour un niveau logique établi. Le courant nécessite une simulation analogique.',
+  ],
   wireReadoutUnavailable: [
     'A reading requires a solved analog circuit.',
     'Для показів запустіть аналогову симуляцію цього кола.',

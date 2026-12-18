@@ -3,7 +3,8 @@
 This is a focused update to wire-segment measurements.
 
 - Right-click the wire segment you want to inspect and turn on **Show Current**, **Show Voltage**, or both. The label appears next to that segment as soon as it is enabled.
-- Switch to **Analog circuits** and run or step the simulation to see measured values. A dash means the current run does not provide a physical measurement for that wire. Digital logic does not invent amps or volts.
+- In **Digital Logic**, **Show Voltage** displays the resolved logic-level voltage above the selected segment, both while idle and during simulation. This uses the configured LOW and HIGH voltages, not a fixed mapping. Floating or unresolved signals show a dash.
+- In **Analog Circuits**, run or step the simulation to see measured voltage and current. Physical current is not available in Digital Logic.
 - Current is the signed branch reading. Voltage is the node voltage relative to ground, not the voltage drop along an ideal wire.
 
 Existing project files and saved measurement selections are compatible.

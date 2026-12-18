@@ -107,16 +107,18 @@ export function WireReadoutLayer({
   c,
   sample,
   unavailable,
+  digitalVolts,
 }: {
   g: Geometry
   c: Circuit
   sample?: AnalogState | null
   unavailable: string
+  digitalVolts?: ReadonlyMap<string, number>
 }) {
   const labels = c.wires.flatMap((wire) => {
     const route = g.routes.get(wire.id)
     if (!route || !wire.readouts) return []
-    const v = sample?.nodes.get(key(wire.a))
+    const v = sample?.nodes.get(key(wire.a)) ?? digitalVolts?.get(key(wire.a))
     const i = sample?.flow.get(wire.id)
     const volts = v !== undefined && Number.isFinite(v) ? v : undefined
     const amps = i !== undefined && Number.isFinite(i) ? i : undefined

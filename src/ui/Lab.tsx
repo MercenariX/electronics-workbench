@@ -340,14 +340,15 @@ export function Instruments({ p, w }: { p?: Part; w?: Wire }) {
   )
 }
 export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
-  const { now, overlay, mode, t, l, playing, pref, locked, paths, tab } = useAnalysis()
+  const { now, overlay, mode, t, l, playing, pref, locked, paths, tab, volts } = useAnalysis()
   const wireReadouts =
     mode === 'analog' || mode === 'digital' ? (
       <WireReadoutLayer
         g={g}
         c={c}
         sample={mode === 'analog' && locked ? now?.elec : undefined}
-        unavailable={t('wireReadoutUnavailable')}
+        digitalVolts={mode === 'digital' ? volts : undefined}
+        unavailable={t(mode === 'digital' ? 'wireReadoutDigitalLimit' : 'wireReadoutUnavailable')}
       />
     ) : null
   if (mode === 'digital')

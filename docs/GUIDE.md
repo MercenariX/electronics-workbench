@@ -80,7 +80,7 @@ A message at the bottom includes a component reference and pin when available. C
 
 ## Read current and voltage
 
-In Analog circuits, run or step the circuit. Right-click the specific straight section of a wire and check Show current, Show voltage, or both. A bent wire can have separate labels on different sections. These annotations do not insert a component or change the calculation. The compact I +/−/0 legend explains the default wire colors. Wire voltage is measured against ground. Current is signed along the stored wire orientation. A dash means that no measurement is available. A measured zero is displayed numerically.
+Right-click the specific straight section of a wire and check Show Current, Show Voltage, or both. In Digital Logic, Show Voltage displays the resolved logic-level voltage above the segment while idle and during simulation. The reading follows the configured driver levels. For physical current or analog voltage, switch to Analog Circuits and run or step the circuit. A bent wire can have separate labels on different sections. These annotations do not insert a component or change the calculation. The compact I +/−/0 legend explains the default wire colors. Wire voltage is measured against ground. Current is signed along the stored wire orientation. A dash means that no measurement is available. A measured zero is displayed numerically.
 
 Select an electrical component to see its measured voltage, current and power in Properties. Existing meter components are still available for circuits that include them explicitly.
 
