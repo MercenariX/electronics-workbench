@@ -1,4 +1,10 @@
 export const displayLabels = {
+  wireReadoutUnavailable: [
+    'A reading requires a solved analog circuit.',
+    'Для показів запустіть аналогову симуляцію цього кола.',
+    '測定値を得るにはアナログ回路の解析を実行してください。',
+    'Lancez la simulation analogique du circuit pour obtenir une mesure.',
+  ],
   freeRotate: [
     'Drag to rotate freely · Click for 90°',
     'Тягніть для вільного обертання · Клік на 90°',

@@ -106,23 +106,28 @@ export function WireReadoutLayer({
   g,
   c,
   sample,
+  unavailable,
 }: {
   g: Geometry
   c: Circuit
   sample?: AnalogState | null
+  unavailable: string
 }) {
   const labels = c.wires.flatMap((wire) => {
     const route = g.routes.get(wire.id)
     if (!route || !wire.readouts) return []
-    const volts = sample?.nodes.get(key(wire.a))
-    const amps = sample?.flow.get(wire.id)
+    const v = sample?.nodes.get(key(wire.a))
+    const i = sample?.flow.get(wire.id)
+    const volts = v !== undefined && Number.isFinite(v) ? v : undefined
+    const amps = i !== undefined && Number.isFinite(i) ? i : undefined
     return wireReadoutSegments(wire, route).map(({ a, b, segment, flags }) => {
       const x = (a.x + b.x) / 2,
         y = (a.y + b.y) / 2
       const label = [
-        ...(flags.voltage ? ['V: ' + eng(volts ?? NaN, 'V', 3)] : []),
-        ...(flags.current ? ['I: ' + eng(amps ?? NaN, 'A', 3)] : []),
+        ...(flags.voltage ? ['V: ' + (volts === undefined ? '— V' : eng(volts, 'V', 3))] : []),
+        ...(flags.current ? ['I: ' + (amps === undefined ? '— A' : eng(amps, 'A', 3))] : []),
       ].join(' · ')
+      const pending = (flags.voltage && volts === undefined) || (flags.current && amps === undefined)
       return (
         <text
           key={wire.id + ':' + segment}
@@ -130,9 +135,11 @@ export function WireReadoutLayer({
           data-readout-segment={segment}
           data-readout-current={flags.current ? amps : undefined}
           data-readout-voltage={flags.voltage ? volts : undefined}
-          x={a.x === b.x ? x + 9 : x}
-          y={a.x === b.x ? y + 4 : y - 10}
-          textAnchor={a.x === b.x ? 'start' : 'middle'}
+          data-readout-pending={pending || undefined}
+          aria-label={pending ? label + ' · ' + unavailable : undefined}
+          x={x}
+          y={y - 10}
+          textAnchor="middle"
         >
           {label}
         </text>

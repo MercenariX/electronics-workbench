@@ -341,20 +341,24 @@ export function Instruments({ p, w }: { p?: Part; w?: Wire }) {
 }
 export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
   const { now, overlay, mode, t, l, playing, pref, locked, paths, tab } = useAnalysis()
-  if (mode === 'digital')
-    return paths ? (
-      <SignalLayer
-        key={tab.id}
+  const wireReadouts =
+    mode === 'analog' || mode === 'digital' ? (
+      <WireReadoutLayer
         g={g}
         c={c}
-        l={l}
-        paths={paths}
-        playing={playing}
-        speed={pref.currentSpeed}
+        sample={mode === 'analog' && locked ? now?.elec : undefined}
+        unavailable={t('wireReadoutUnavailable')}
       />
     ) : null
-  const wireReadouts =
-    mode === 'analog' ? <WireReadoutLayer g={g} c={c} sample={locked ? now?.elec : undefined} /> : null
+  if (mode === 'digital')
+    return (
+      <>
+        {paths && (
+          <SignalLayer key={tab.id} g={g} c={c} l={l} paths={paths} playing={playing} speed={pref.currentSpeed} />
+        )}
+        {wireReadouts}
+      </>
+    )
   const excluded =
     mode === 'analog' && overlay !== 'off'
       ? c.parts.filter((p) => !isNote(p) && p.type !== 'junction' && partDomain(p, l) === 'digital')
@@ -465,6 +469,16 @@ export function Overlay({ g, c }: { g: Geometry; c: Circuit }) {
           const b = line[j],
             p = line[j - 1],
             theta = (Math.atan2(b.y - p.y, b.x - p.x) * 180) / Math.PI
+          // A manual readout owns this label position. Do not draw an
+          // automatic voltage label under a manual current label.
+          if (
+            overlay === 'voltage' &&
+            wireReadoutSegments(w, line).some(
+              ({ a, b: end, flags }) =>
+                flags.current && a.x === p.x && a.y === p.y && end.x === b.x && end.y === b.y,
+            )
+          )
+            return null
           return (
             <g key={w.id} transform={'translate(' + (b.x + p.x) / 2 + ' ' + (b.y + p.y) / 2 + ')'}>
               {overlay === 'voltage' ? (

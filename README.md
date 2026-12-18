@@ -1,8 +1,8 @@
-# Electronic Workbench · 0.4.11
+# Electronic Workbench · 0.4.12
 
 **Draw a circuit, follow its current, and step through the logic.** Workbench runs locally on Windows x64 or from a single HTML file. Try 42 editable circuits, build a reusable component from a selection or test a design against known readings.
 
-[Quick start](#quick-start) · [Handbook](docs/GUIDE.md) · [Model limits](docs/PHYSICS.md) · [Release notes](docs/RELEASE-0.4.11.md) · [Build from source](#build-from-source)
+[Quick start](#quick-start) · [Handbook](docs/GUIDE.md) · [Model limits](docs/PHYSICS.md) · [Release notes](docs/RELEASE-0.4.12.md) · [Build from source](#build-from-source)
 
 ## From a single gate to a whole system
 
@@ -24,10 +24,10 @@ A component's internal schematic can live in its own region on that same canvas.
 
 | Edition | Download | How to run |
 | --- | --- | --- |
-| Windows x64 | [Portable ZIP](https://github.com/MercenariX/electronics-workbench/releases/download/v0.4.11/Electronic-Workbench-Complete.zip) | Extract the entire ZIP and run Electronic Workbench.exe from its folder. |
-| Offline browser | [Standalone HTML](https://github.com/MercenariX/electronics-workbench/releases/download/v0.4.11/Electronic-Workbench.html) | Save the file, then open it in Chrome or Edge. No installation needed. |
+| Windows x64 | [Portable ZIP](https://github.com/MercenariX/electronics-workbench/releases/latest/download/Electronic-Workbench-Complete.zip) | Extract the entire ZIP and run Electronic Workbench.exe from its folder. |
+| Offline browser | [Standalone HTML](https://github.com/MercenariX/electronics-workbench/releases/latest/download/Electronic-Workbench.html) | Save the file, then open it in Chrome or Edge. No installation needed. |
 
-[Release notes and SHA-256 checksums](https://github.com/MercenariX/electronics-workbench/releases/tag/v0.4.11).
+[Release notes and SHA-256 checksums](https://github.com/MercenariX/electronics-workbench/releases/latest).
 
 ## Quick start
 

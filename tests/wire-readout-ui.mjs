@@ -31,7 +31,49 @@ const flags = async (i, v) => {
 }
 const readout = (id, segment) => p.locator('[data-wire-readout="' + id + '"][data-readout-segment="' + segment + '"]')
 const tick = async () => Number((await state.textContent()).match(/Tick\s+(\d+)/)?.[1] ?? 0)
+const pending = async (label) => {
+  await label.waitFor({ state: 'visible' })
+  assert.equal(await label.getAttribute('data-readout-pending'), 'true')
+  assert.equal(await label.getAttribute('data-readout-current'), null)
+  assert.equal(await label.getAttribute('data-readout-voltage'), null)
+}
 try {
+  // A logic value is not a measured voltage, and no current is solved in Digital.
+  const hit = await p.locator('.canvas .wire').evaluateAll((wires) => {
+    for (const w of wires) {
+      const path = w.querySelector('path')
+      const matrix = path.getScreenCTM()
+      for (const fraction of [.5, .35, .65]) {
+        const q = path.getPointAtLength(path.getTotalLength() * fraction).matrixTransform(matrix)
+        if (document.elementFromPoint(q.x, q.y)?.closest('.wire') === w)
+          return { x: q.x, y: q.y, id: w.dataset.id, worldX: path.getPointAtLength(path.getTotalLength() * fraction).x, worldY: path.getPointAtLength(path.getTotalLength() * fraction).y }
+      }
+    }
+  })
+  assert.ok(hit, 'an unobstructed digital wire exists on the starter sheet')
+  await p.mouse.click(hit.x, hit.y, { button: 'right' })
+  await menu.waitFor()
+  await current.click()
+  await voltage.click()
+  await flags(true, true)
+  const digitalLabel = p.locator('[data-wire-readout="' + hit.id + '"]')
+  await pending(digitalLabel)
+  await p.keyboard.press('Escape')
+  await p.keyboard.press('F6')
+  await state.filter({ hasText: /Tick/ }).waitFor()
+  await pending(digitalLabel)
+  await p.waitForFunction((id) => {
+    const raw = JSON.parse(localStorage.getItem('ewb.current'))
+    const project = raw?.payload ?? raw
+    const wire = project?.sheets.find((s) => s.id === project.active).circuit.wires.find((w) => w.id === id)
+    return Object.values(wire?.readouts ?? {}).some((opts) => opts.current && opts.voltage)
+  }, hit.id)
+  await p.reload()
+  await pending(digitalLabel)
+  // The restored camera can use a different screen transform.
+  await context(hit.id, hit.worldX, hit.worldY)
+  await flags(true, true)
+  await p.keyboard.press('Escape')
 
   await chooseCircuit(p, 'resistorBank')
   await p.waitForFunction(() => { const raw = JSON.parse(localStorage.getItem('ewb.current')); return (raw?.payload ?? raw)?.sheets.length === 2 })
@@ -49,6 +91,20 @@ try {
   const seg2 = '-350,-200>0,-200'
   const crossSeg = '-120,-220>-120,-180'
 
+  await context(main.id, -350, -125)
+  await flags(false, false)
+  await current.click()
+  await voltage.click()
+  await flags(true, true)
+  const stopped = readout(main.id, seg1)
+  await pending(stopped)
+  assert.equal(await tick(), 0, 'enabling wire labels must not start the simulation')
+  await current.click()
+  await voltage.click()
+  await flags(false, false)
+  assert.equal(await stopped.count(), 0)
+  await p.keyboard.press('Escape')
+
   await p.keyboard.press('F5')
   await state.filter({ hasText: /Tick/ }).waitFor()
   const before = await tick()
@@ -59,7 +115,15 @@ try {
   await voltage.click()
   await flags(true, true)
   assert.ok((await tick()) >= before)
-  await readout(main.id, seg1).waitFor()
+  const live = readout(main.id, seg1)
+  await live.waitFor({ state: 'visible' })
+  await p.waitForFunction(({ id, segment }) => {
+    const label = document.querySelector('[data-wire-readout="' + id + '"][data-readout-segment="' + segment + '"]')
+    return label?.hasAttribute('data-readout-current') && label.hasAttribute('data-readout-voltage')
+  }, { id: main.id, segment: seg1 })
+  assert.equal(await live.getAttribute('data-readout-pending'), null)
+  assert.ok(Math.abs(Number(await live.getAttribute('data-readout-current')) - 0.01785543) < 0.000005)
+  assert.ok(Math.abs(Number(await live.getAttribute('data-readout-voltage')) - 4.99982145) < 0.0005)
   await p.keyboard.press('Escape')
   assert.equal(await menu.count(), 0)
   await p.keyboard.press('F5')
@@ -101,6 +165,8 @@ try {
     [seg2]: { voltage: true },
   })
   await p.reload()
+  await pending(readout(main.id, seg1))
+  await pending(readout(main.id, seg2))
   await context(main.id, -350, -125)
   await flags(true, true)
   await p.keyboard.press('Escape')
