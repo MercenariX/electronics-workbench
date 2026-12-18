@@ -1,8 +1,8 @@
-# Electronic Workbench · 0.4.13
+# Electronic Workbench · 0.4.14
 
 **Draw a circuit, follow its current, and step through the logic.** Workbench runs locally on Windows x64 or from a single HTML file. Try 42 editable circuits, build a reusable component from a selection or test a design against known readings.
 
-[Quick start](#quick-start) · [Handbook](docs/GUIDE.md) · [Model limits](docs/PHYSICS.md) · [Release notes](docs/RELEASE-0.4.13.md) · [Build from source](#build-from-source)
+[Quick start](#quick-start) · [Handbook](docs/GUIDE.md) · [Model limits](docs/PHYSICS.md) · [Release notes](docs/RELEASE-0.4.14.md) · [Build from source](#build-from-source)
 
 ## From a single gate to a whole system
 
