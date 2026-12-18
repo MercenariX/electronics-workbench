@@ -13,7 +13,7 @@
 | Windows x64 | [Portable ZIP](https://github.com/MercenariX/electronics-workbench/releases/download/v0.4.11/Electronic-Workbench-Complete.zip) | Extract the entire ZIP and run Electronic Workbench.exe from its folder. |
 | Offline browser | [Standalone HTML](https://github.com/MercenariX/electronics-workbench/releases/download/v0.4.11/Electronic-Workbench.html) | Save the file, then open it in Chrome or Edge. No installation needed. |
 
-[Release notes and SHA-256 checksums](https://github.com/MercenariX/electronics-workbench/releases/tag/v0.4.11). Sign in to GitHub with an account that has repository access.
+[Release notes and SHA-256 checksums](https://github.com/MercenariX/electronics-workbench/releases/tag/v0.4.11).
 
 ## Quick start
 
